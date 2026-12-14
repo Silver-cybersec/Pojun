@@ -1,0 +1,278 @@
+[
+  {
+    "id": "PJ-H1",
+    "级别": "高",
+    "类别": "工具执行与进程环境",
+    "仓名": "Silver-cybersec/Pojun",
+    "路径": [
+      "server/customtool.go",
+      "agent/tools_jobs.go",
+      "agent/assembly.go",
+      "agent/tools_insert.go",
+      "intercept/intercept.go",
+      "server/assembly.go",
+      "docker-compose.yml"
+    ],
+    "行号": {
+      "server/customtool.go": "400",
+      "agent/tools_jobs.go": "22, 210-225",
+      "agent/assembly.go": "82-88, 98-106",
+      "agent/tools_http.go": "19-20",
+      "agent/tools_insert.go": "747-753",
+      "intercept/intercept.go": "162-168",
+      "server/assembly.go": "406-416",
+      "docker-compose.yml": "31-33"
+    },
+    "commit_sha": "2230279b7e6eef1fdf2b008dda06664782e3b9c4",
+    "证据链接": [
+      "https://github.com/Silver-cybersec/Pojun/blob/2230279b7e6eef1fdf2b008dda06664782e3b9c4/server/customtool.go#L400",
+      "https://github.com/Silver-cybersec/Pojun/blob/2230279b7e6eef1fdf2b008dda06664782e3b9c4/agent/tools_jobs.go#L210-L225",
+      "https://github.com/Silver-cybersec/Pojun/blob/2230279b7e6eef1fdf2b008dda06664782e3b9c4/agent/assembly.go#L82-L106",
+      "https://github.com/Silver-cybersec/Pojun/blob/2230279b7e6eef1fdf2b008dda06664782e3b9c4/intercept/intercept.go#L162-L168",
+      "https://github.com/Silver-cybersec/Pojun/blob/2230279b7e6eef1fdf2b008dda06664782e3b9c4/docker-compose.yml#L31-L33"
+    ],
+    "确认状态": "已确认（静态阅读，未动态验证）",
+    "描述": "Silver-cybersec/Pojun @ 2230279b7e6eef1fdf2b008dda06664782e3b9c4。自定义工具解释器与 job_start 都把 os.Environ() 交给子进程。compose 把数据库 DSN 和 LLM 密钥放进同一进程环境。job_start 用 bash 执行调用方给出的命令，并出现在 WorkerTools 中。默认进入拦截的工具名只有 11 个，不含 job_start、自定义工具名、http_request。localExecToolNames 只摘 Bash/Write/Edit/MultiEdit/NotebookEdit 与 shell_* 前缀；tools_jobs.go 与 tools_http.go 的注释写 job_start、http_request 已登记进该名单，源码名单里没有。取不到 agent 行时 local_exec 按开启处理。run_script 本身只拼命令、不执行。",
+    "建议": "子进程使用白名单环境，不要继承含 DSN 与 API 密钥的环境。让 job_start、自定义工具与注释里声称已纳入的执行工具真正进入拦截集合和 local_exec 摘除名单，并改掉与代码不符的注释。"
+  },
+  {
+    "id": "PJ-H2",
+    "级别": "高",
+    "类别": "hostd 特权助手",
+    "仓名": "Silver-cybersec/Pojun",
+    "路径": [
+      "hostd/server.go",
+      "hostd/recipe.go",
+      "hostd/selfupgrade.go",
+      "cmd/pojun-hostd/main.go",
+      "docker/docker-entrypoint.sh",
+      "install.sh",
+      "Dockerfile"
+    ],
+    "行号": {
+      "hostd/server.go": "710-815, 819-831",
+      "hostd/recipe.go": "1-9",
+      "hostd/selfupgrade.go": "17-47",
+      "cmd/pojun-hostd/main.go": "38-40",
+      "docker/docker-entrypoint.sh": "25-27",
+      "install.sh": "858-860",
+      "Dockerfile": "112-119"
+    },
+    "commit_sha": "2230279b7e6eef1fdf2b008dda06664782e3b9c4",
+    "证据链接": [
+      "https://github.com/Silver-cybersec/Pojun/blob/2230279b7e6eef1fdf2b008dda06664782e3b9c4/hostd/server.go#L728",
+      "https://github.com/Silver-cybersec/Pojun/blob/2230279b7e6eef1fdf2b008dda06664782e3b9c4/hostd/server.go#L793",
+      "https://github.com/Silver-cybersec/Pojun/blob/2230279b7e6eef1fdf2b008dda06664782e3b9c4/hostd/selfupgrade.go#L22-L46",
+      "https://github.com/Silver-cybersec/Pojun/blob/2230279b7e6eef1fdf2b008dda06664782e3b9c4/install.sh#L858-L860",
+      "https://github.com/Silver-cybersec/Pojun/blob/2230279b7e6eef1fdf2b008dda06664782e3b9c4/docker/docker-entrypoint.sh#L25-L27"
+    ],
+    "确认状态": "已确认（静态阅读，未动态验证）",
+    "描述": "Silver-cybersec/Pojun @ 2230279b7e6eef1fdf2b008dda06664782e3b9c4。hostd 的 HTTP 路由没有应用层身份校验，仓库内无 SO_PEERCRED / peercred。POST /jobs 只接受白名单 tool_id，不接受自由命令；POST /self-upgrade 只接受版本号，由助手自己从构建期固定的 GitHub Release 下载并按 SHA256SUMS 校验，调用方不能直接递交二进制。默认套接字模式 0660，属组为空则不 chown。install.sh 生成的单元以 root 启动，并把 -socket-group 设为运行用户。容器入口以镜像默认 root 启动 hostd，且不传属组。因此宿主机上，跑模型工具的那个用户（及其同组进程）可以让 root 执行目录内安装配方和已发布版本换装。v0.4.89 的拒绝降级不改变「谁可以调用」。",
+    "建议": "在套接字上校验对端 uid，并限制为单一服务主进程；容器内不要以 root 常驻 hostd。安装配方继续保持白名单，不要改成接受任意命令。"
+  },
+  {
+    "id": "PJ-M1",
+    "级别": "中",
+    "类别": "默认监听与端口发布",
+    "仓名": "Silver-cybersec/Pojun",
+    "路径": [
+      "cmd/pojun/main.go",
+      "docker-compose.yml",
+      "Dockerfile",
+      "listener/listener.go",
+      "docker-compose.macos.yml",
+      "docker-compose.windows.yml",
+      "server/auth.go"
+    ],
+    "行号": {
+      "cmd/pojun/main.go": "56-58",
+      "docker-compose.yml": "38-40",
+      "Dockerfile": "117-119",
+      "listener/listener.go": "33-34, 139",
+      "docker-compose.macos.yml": "26-28",
+      "docker-compose.windows.yml": "30-32",
+      "server/auth.go": "310-316"
+    },
+    "commit_sha": "2230279b7e6eef1fdf2b008dda06664782e3b9c4",
+    "证据链接": [
+      "https://github.com/Silver-cybersec/Pojun/blob/2230279b7e6eef1fdf2b008dda06664782e3b9c4/cmd/pojun/main.go#L56",
+      "https://github.com/Silver-cybersec/Pojun/blob/2230279b7e6eef1fdf2b008dda06664782e3b9c4/docker-compose.yml#L38-L40",
+      "https://github.com/Silver-cybersec/Pojun/blob/2230279b7e6eef1fdf2b008dda06664782e3b9c4/listener/listener.go#L139"
+    ],
+    "确认状态": "已确认（静态阅读，未动态验证）",
+    "描述": "Silver-cybersec/Pojun @ 2230279b7e6eef1fdf2b008dda06664782e3b9c4。裸二进制默认 -addr :8787，即所有网卡。compose 发布 \"8787:8787\"，未绑回环。流量代理默认 127.0.0.1:8788，但镜像 CMD 在容器内使用 :8788，compose 只把 8788 映射到 127.0.0.1。回连监听绑定 :端口，允许 1024–65535。默认 compose 把回连端口映射留在注释里；macOS 与 Windows 覆盖文件默认发布 4444-4450。未登录可到达的是 /api/auth/* 与 /api/health。更晚的上游提交未审计，不把它们的监听地址写入本条。",
+    "建议": "默认地址改为回环，compose 的 8787 与回连端口默认绑到 127.0.0.1，需要局域网访问时再显式放开。"
+  },
+  {
+    "id": "PJ-M2",
+    "级别": "中",
+    "类别": "首次设密",
+    "仓名": "Silver-cybersec/Pojun",
+    "路径": ["server/server.go", "server/auth.go"],
+    "行号": {
+      "server/server.go": "200-205",
+      "server/auth.go": "338-364, 384-413"
+    },
+    "commit_sha": "2230279b7e6eef1fdf2b008dda06664782e3b9c4",
+    "证据链接": [
+      "https://github.com/Silver-cybersec/Pojun/blob/2230279b7e6eef1fdf2b008dda06664782e3b9c4/server/server.go#L205",
+      "https://github.com/Silver-cybersec/Pojun/blob/2230279b7e6eef1fdf2b008dda06664782e3b9c4/server/auth.go#L409-L413"
+    ],
+    "确认状态": "已确认（静态阅读，未动态验证）",
+    "描述": "Silver-cybersec/Pojun @ 2230279b7e6eef1fdf2b008dda06664782e3b9c4。密码未设置时，POST /api/auth/init 必须携带与 data/setup-token（权限 0600）一致的 X-Setup-Token，成功后删除文件。同一 token 在启动时用 log.Printf 明文写入标准错误。该路由位于 requireAuth 的豁免前缀下。配合 PJ-M1，初始化接口默认不是只听回环。日志采集或容器日志若在设密前被读到，令牌即离开 0600 文件。源码中没有写死的管理员口令。",
+    "建议": "不要把 setup token 写入日志。只在终端以外的受限通道展示一次，或要求操作者从 0600 文件读取。默认绑定回环，直到密码已设置。"
+  },
+  {
+    "id": "PJ-M3",
+    "级别": "中",
+    "类别": "拦截与审批默认策略",
+    "仓名": "Silver-cybersec/Pojun",
+    "路径": [
+      "intercept/intercept.go",
+      "guard/guard.go",
+      "db/intercept_builtin_rules.go"
+    ],
+    "行号": {
+      "intercept/intercept.go": "162-168, 418-420, 456, 615-616",
+      "guard/guard.go": "135-145",
+      "db/intercept_builtin_rules.go": "108-114, 459-473"
+    },
+    "commit_sha": "2230279b7e6eef1fdf2b008dda06664782e3b9c4",
+    "证据链接": [
+      "https://github.com/Silver-cybersec/Pojun/blob/2230279b7e6eef1fdf2b008dda06664782e3b9c4/intercept/intercept.go#L162-L168",
+      "https://github.com/Silver-cybersec/Pojun/blob/2230279b7e6eef1fdf2b008dda06664782e3b9c4/intercept/intercept.go#L456",
+      "https://github.com/Silver-cybersec/Pojun/blob/2230279b7e6eef1fdf2b008dda06664782e3b9c4/db/intercept_builtin_rules.go#L108-L114",
+      "https://github.com/Silver-cybersec/Pojun/blob/2230279b7e6eef1fdf2b008dda06664782e3b9c4/guard/guard.go#L135-L145"
+    ],
+    "确认状态": "已确认（静态阅读，未动态验证）",
+    "描述": "Silver-cybersec/Pojun @ 2230279b7e6eef1fdf2b008dda06664782e3b9c4。工具名不在启用集合时，拦截直接返回、调用继续。未命中规则时，兜底裁判仅在 llm_judge_enabled 为真时运行，缺省为 false。内置规则 10 条 deny、13 条 judge、1 条 ask。研判类超时动作常量是 allow；唯一 ask（listener_start/stop）超时 180 秒，超时动作 allow。硬禁类超时动作是 deny。全局裁判失败默认是 ask，人工审批超时默认是 allow。这是源码里的默认策略，不是一次运行记录。",
+    "建议": "执行类工具进默认集合。无人值守场景下，研判与人工审批的超时动作改为 deny，或要求显式打开才允许超时放行。"
+  },
+  {
+    "id": "PJ-M4",
+    "级别": "中",
+    "类别": "授权范围写回",
+    "仓名": "Silver-cybersec/Pojun",
+    "路径": ["agent/tools.go", "db/task_scope_guard.go", "server/task_llm.go"],
+    "行号": {
+      "agent/tools.go": "2135-2142",
+      "db/task_scope_guard.go": "72-73",
+      "server/task_llm.go": "704"
+    },
+    "commit_sha": "2230279b7e6eef1fdf2b008dda06664782e3b9c4",
+    "证据链接": [
+      "https://github.com/Silver-cybersec/Pojun/blob/2230279b7e6eef1fdf2b008dda06664782e3b9c4/agent/tools.go#L2135-L2142",
+      "https://github.com/Silver-cybersec/Pojun/blob/2230279b7e6eef1fdf2b008dda06664782e3b9c4/server/task_llm.go#L704"
+    ],
+    "确认状态": "已确认（静态阅读，未动态验证）",
+    "描述": "Silver-cybersec/Pojun @ 2230279b7e6eef1fdf2b008dda06664782e3b9c4。资产写回按 own/source/foreign 分类，默认拒绝 source 与 foreign，开关 scope_write_guard 缺省为 true。分类查询返回错误时，闸门返回空串，调用继续。该闸门不包裹 shell 或 job_start。",
+    "建议": "分类查询失败时拒绝写回并留下错误，而不是放行。命令执行另走授权与拦截，不要依赖这条资产闸门。"
+  },
+  {
+    "id": "PJ-M5",
+    "级别": "中",
+    "类别": "安装、镜像与更新供应链",
+    "仓名": "Silver-cybersec/Pojun",
+    "路径": [
+      "README.md",
+      "Dockerfile",
+      "docker-compose.yml",
+      "install.sh",
+      "mihomo/mihomo.go",
+      ".github/workflows/release.yml",
+      ".github/workflows/ci.yml"
+    ],
+    "行号": {
+      "README.md": "36-42",
+      "Dockerfile": "16-21, 49, 68-80, 117-119",
+      "docker-compose.yml": "9, 26",
+      "install.sh": "25, 670",
+      "mihomo/mihomo.go": "615-617",
+      "mihomo/install_sources.go": "158-173",
+      ".github/workflows/release.yml": "15, 158, 233-238",
+      ".github/workflows/ci.yml": "32-33"
+    },
+    "commit_sha": "2230279b7e6eef1fdf2b008dda06664782e3b9c4",
+    "证据链接": [
+      "https://github.com/Silver-cybersec/Pojun/blob/2230279b7e6eef1fdf2b008dda06664782e3b9c4/Dockerfile#L49",
+      "https://github.com/Silver-cybersec/Pojun/blob/2230279b7e6eef1fdf2b008dda06664782e3b9c4/Dockerfile#L80",
+      "https://github.com/Silver-cybersec/Pojun/blob/2230279b7e6eef1fdf2b008dda06664782e3b9c4/README.md#L36",
+      "https://github.com/Silver-cybersec/Pojun/blob/2230279b7e6eef1fdf2b008dda06664782e3b9c4/.github/workflows/release.yml#L109-L163"
+    ],
+    "确认状态": "已确认（静态阅读，未动态验证）",
+    "描述": "Silver-cybersec/Pojun @ 2230279b7e6eef1fdf2b008dda06664782e3b9c4。README 推荐 curl 拉取 releases/latest 的 install.sh 后直接执行。产品 zip 在脚本内按同一 Release 的 SHA256SUMS 校验，脚本自身在执行前没有校验。Dockerfile 对 NodeSource setup 脚本管道执行，构建期拉取 nuclei 的 latest，并 npm install 三个 @latest 包；基础镜像与 compose 的 postgres:16-alpine、应用镜像 :latest 都没有 digest。CI 与发布工作流的 Action 使用可变主版本标签，发布作业生成 SHA256SUMS，未见签名步骤。mihomo 从 GitHub Release 安装时，校验文件不可用仍继续安装；自定义 URL 路径要求 sha256。本基准 install.sh 已不再管道执行 get.docker.com。细节与 OSV 结果在 audit/pojun/supply-chain.md。",
+    "建议": "安装脚本、基础镜像、Action 与构建期下载的工具改为固定版本并校验摘要。Release 增加与构建者分离的签名。mihomo 的 Release 安装在没有校验文件时不要落地。"
+  },
+  {
+    "id": "PJ-M6",
+    "级别": "中",
+    "类别": "容器用户与宿主挂载",
+    "仓名": "Silver-cybersec/Pojun",
+    "路径": ["Dockerfile", "docker/docker-entrypoint.sh", "docker-compose.yml"],
+    "行号": {
+      "Dockerfile": "112-119",
+      "docker/docker-entrypoint.sh": "24-60",
+      "docker-compose.yml": "44-50"
+    },
+    "commit_sha": "2230279b7e6eef1fdf2b008dda06664782e3b9c4",
+    "证据链接": [
+      "https://github.com/Silver-cybersec/Pojun/blob/2230279b7e6eef1fdf2b008dda06664782e3b9c4/Dockerfile#L112-L119",
+      "https://github.com/Silver-cybersec/Pojun/blob/2230279b7e6eef1fdf2b008dda06664782e3b9c4/docker-compose.yml#L44-L50"
+    ],
+    "确认状态": "已确认（静态阅读，未动态验证）",
+    "描述": "Silver-cybersec/Pojun @ 2230279b7e6eef1fdf2b008dda06664782e3b9c4。Dockerfile 没有 USER，入口脚本以 root 启动 hostd 再 exec 主进程。compose 把 ./data 与 ./skills 绑进容器。已读的 compose 文件没有 docker.sock，也没有 privileged。未做容器逃逸验证。数据目录注释写明含 jwt.key 等；技能目录会被代理再次加载。",
+    "建议": "主进程与工具降权运行。密钥文件与技能目录分开挂载，技能目录对容器只读。不要为了方便把宿主机的套接字挂进容器。"
+  },
+  {
+    "id": "PJ-L1",
+    "级别": "低",
+    "类别": "会话吊销",
+    "仓名": "Silver-cybersec/Pojun",
+    "路径": ["server/auth_revoke.go", "server/auth.go"],
+    "行号": {
+      "server/auth_revoke.go": "25-27, 53-77",
+      "server/auth.go": "328-332"
+    },
+    "commit_sha": "2230279b7e6eef1fdf2b008dda06664782e3b9c4",
+    "证据链接": [
+      "https://github.com/Silver-cybersec/Pojun/blob/2230279b7e6eef1fdf2b008dda06664782e3b9c4/server/auth_revoke.go#L53-L77"
+    ],
+    "确认状态": "已确认（静态阅读，未动态验证）",
+    "描述": "Silver-cybersec/Pojun @ 2230279b7e6eef1fdf2b008dda06664782e3b9c4。JWT 吊销缓存在 settings 读失败时沿用旧值，并把刷新时间向前拨，30 秒内不再读。进程刚启动且首次读取失败时，缓存为空，已签发 token 不会因吊销被拒绝。写端点在持久化成功后会更新本进程内存。改密码路径会尝试轮换签名密钥。",
+    "建议": "首次加载失败时拒绝已有会话，或在数据库恢复前不要把刷新时间记成成功。"
+  },
+  {
+    "id": "PJ-L2",
+    "级别": "低",
+    "类别": "凭据进入 URL",
+    "仓名": "Silver-cybersec/Pojun",
+    "路径": ["server/auth.go"],
+    "行号": {"server/auth.go": "270-289, 303-305"},
+    "commit_sha": "2230279b7e6eef1fdf2b008dda06664782e3b9c4",
+    "证据链接": [
+      "https://github.com/Silver-cybersec/Pojun/blob/2230279b7e6eef1fdf2b008dda06664782e3b9c4/server/auth.go#L276-L289"
+    ],
+    "确认状态": "已确认（静态阅读，未动态验证）",
+    "描述": "Silver-cybersec/Pojun @ 2230279b7e6eef1fdf2b008dda06664782e3b9c4。查询串 token 只在三条固定 SSE 路径和 side-questions 的 events 后缀上被接受。其余路径不从查询串取 token。这些 URL 仍可能进入访问日志或 Referer。",
+    "建议": "SSE 改为只接受 cookie。若必须保留查询串，避免把它写入访问日志。"
+  },
+  {
+    "id": "PJ-L3",
+    "级别": "低",
+    "类别": "流量代理鉴权",
+    "仓名": "Silver-cybersec/Pojun",
+    "路径": ["traffic/traffic.go", "cmd/pojun/main.go"],
+    "行号": {
+      "traffic/traffic.go": "193-194",
+      "cmd/pojun/main.go": "58"
+    },
+    "commit_sha": "2230279b7e6eef1fdf2b008dda06664782e3b9c4",
+    "证据链接": [
+      "https://github.com/Silver-cybersec/Pojun/blob/2230279b7e6eef1fdf2b008dda06664782e3b9c4/traffic/traffic.go#L193-L194",
+      "https://github.com/Silver-cybersec/Pojun/blob/2230279b7e6eef1fdf2b008dda06664782e3b9c4/cmd/pojun/main.go#L58"
+    ],
+    "确认状态": "已确认（静态阅读已看到的入口；未逐行审完整代理实现，未动态验证）",
+    "描述": "Silver-cybersec/Pojun @ 2230279b7e6eef1fdf2b008dda06664782e3b9c4。记录代理的 Open 签名是目录与地址，没有口令参数。在 traffic 包内检索 BasicAuth / ProxyAuth 无匹配。裸二进制默认把代理绑在 127.0.0.1:8788；镜像 CMD 在容器内绑所有网卡，compose 只向宿主机回环发布 8788。",
+    "建议": "代理增加仅本机或随机口令的访问限制，容器内也绑回环或独立网络。"
+  }
+]
